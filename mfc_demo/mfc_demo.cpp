@@ -23,6 +23,16 @@ int g_nFallSpeed = 500;
 int g_nTotalLines = 0;
 int g_nLineCounts[5] = { 0, 0, 0, 0, 0 };
 
+int g_nKeyLeft = VK_LEFT;
+int g_nKeyRight = VK_RIGHT;
+int g_nKeyDown = VK_DOWN;
+int g_nKeyRotate = VK_UP;
+
+const int g_nDefaultKeyLeft = VK_LEFT;
+const int g_nDefaultKeyRight = VK_RIGHT;
+const int g_nDefaultKeyDown = VK_DOWN;
+const int g_nDefaultKeyRotate = VK_UP;
+
 int g_nBoard[BOARD_HEIGHT][BOARD_WIDTH] = { 0 };
 
 int g_nCurrentPieceX = 0;
@@ -103,6 +113,8 @@ void DrawBoard(HDC hdc);
 void DrawPiece(HDC hdc, int x, int y, int type, int rotation);
 void DrawCell(HDC hdc, int x, int y, int colorIndex);
 void DrawStats(HDC hdc);
+void GetKeyName(int vkCode, WCHAR* pszName, int cchName);
+void UpdateKeyDisplay(HWND hDlg, int nControlID, int vkCode);
 
 int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
                      _In_opt_ HINSTANCE hPrevInstance,
@@ -511,6 +523,63 @@ void DrawStats(HDC hdc)
     DeleteObject(hNormalFont);
 }
 
+void GetKeyName(int vkCode, WCHAR* pszName, int cchName)
+{
+    if (vkCode >= 'A' && vkCode <= 'Z')
+    {
+        swprintf_s(pszName, cchName, L"%c", (WCHAR)vkCode);
+        return;
+    }
+    if (vkCode >= '0' && vkCode <= '9')
+    {
+        swprintf_s(pszName, cchName, L"%c", (WCHAR)vkCode);
+        return;
+    }
+
+    switch (vkCode)
+    {
+    case VK_LEFT:        wcscpy_s(pszName, cchName, L"左箭头"); break;
+    case VK_RIGHT:       wcscpy_s(pszName, cchName, L"右箭头"); break;
+    case VK_UP:          wcscpy_s(pszName, cchName, L"上箭头"); break;
+    case VK_DOWN:        wcscpy_s(pszName, cchName, L"下箭头"); break;
+    case VK_SPACE:       wcscpy_s(pszName, cchName, L"空格"); break;
+    case VK_CONTROL:     wcscpy_s(pszName, cchName, L"Ctrl"); break;
+    case VK_SHIFT:       wcscpy_s(pszName, cchName, L"Shift"); break;
+    case VK_MENU:        wcscpy_s(pszName, cchName, L"Alt"); break;
+    case VK_RETURN:      wcscpy_s(pszName, cchName, L"Enter"); break;
+    case VK_TAB:         wcscpy_s(pszName, cchName, L"Tab"); break;
+    case VK_BACK:        wcscpy_s(pszName, cchName, L"Backspace"); break;
+    case VK_DELETE:      wcscpy_s(pszName, cchName, L"Delete"); break;
+    case VK_INSERT:      wcscpy_s(pszName, cchName, L"Insert"); break;
+    case VK_HOME:        wcscpy_s(pszName, cchName, L"Home"); break;
+    case VK_END:         wcscpy_s(pszName, cchName, L"End"); break;
+    case VK_PRIOR:       wcscpy_s(pszName, cchName, L"PageUp"); break;
+    case VK_NEXT:        wcscpy_s(pszName, cchName, L"PageDown"); break;
+    case VK_F1:          wcscpy_s(pszName, cchName, L"F1"); break;
+    case VK_F2:          wcscpy_s(pszName, cchName, L"F2"); break;
+    case VK_F3:          wcscpy_s(pszName, cchName, L"F3"); break;
+    case VK_F4:          wcscpy_s(pszName, cchName, L"F4"); break;
+    case VK_F5:          wcscpy_s(pszName, cchName, L"F5"); break;
+    case VK_F6:          wcscpy_s(pszName, cchName, L"F6"); break;
+    case VK_F7:          wcscpy_s(pszName, cchName, L"F7"); break;
+    case VK_F8:          wcscpy_s(pszName, cchName, L"F8"); break;
+    case VK_F9:          wcscpy_s(pszName, cchName, L"F9"); break;
+    case VK_F10:         wcscpy_s(pszName, cchName, L"F10"); break;
+    case VK_F11:         wcscpy_s(pszName, cchName, L"F11"); break;
+    case VK_F12:         wcscpy_s(pszName, cchName, L"F12"); break;
+    default:
+        swprintf_s(pszName, cchName, L"0x%02X", vkCode);
+        break;
+    }
+}
+
+void UpdateKeyDisplay(HWND hDlg, int nControlID, int vkCode)
+{
+    WCHAR szName[64];
+    GetKeyName(vkCode, szName, _countof(szName));
+    SetDlgItemText(hDlg, nControlID, szName);
+}
+
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
     switch (message)
@@ -542,23 +611,24 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
         if (!g_bGameRunning)
             break;
 
-        switch (wParam)
+        if (wParam == g_nKeyLeft)
         {
-        case VK_LEFT:
             if (!CheckCollision(g_nCurrentPieceX - 1, g_nCurrentPieceY, g_nCurrentPieceType, g_nCurrentPieceRotation))
             {
                 g_nCurrentPieceX--;
                 InvalidateRect(hWnd, NULL, TRUE);
             }
-            break;
-        case VK_RIGHT:
+        }
+        else if (wParam == g_nKeyRight)
+        {
             if (!CheckCollision(g_nCurrentPieceX + 1, g_nCurrentPieceY, g_nCurrentPieceType, g_nCurrentPieceRotation))
             {
                 g_nCurrentPieceX++;
                 InvalidateRect(hWnd, NULL, TRUE);
             }
-            break;
-        case VK_DOWN:
+        }
+        else if (wParam == g_nKeyDown)
+        {
             if (!CheckCollision(g_nCurrentPieceX, g_nCurrentPieceY + 1, g_nCurrentPieceType, g_nCurrentPieceRotation))
             {
                 g_nCurrentPieceY++;
@@ -569,8 +639,8 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
                 PlacePiece();
                 InvalidateRect(hWnd, NULL, TRUE);
             }
-            break;
-        case VK_UP:
+        }
+        else if (wParam == g_nKeyRotate)
         {
             int newRotation = (g_nCurrentPieceRotation + 1) % 4;
             if (!CheckCollision(g_nCurrentPieceX, g_nCurrentPieceY, g_nCurrentPieceType, newRotation))
@@ -578,8 +648,6 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
                 g_nCurrentPieceRotation = newRotation;
                 InvalidateRect(hWnd, NULL, TRUE);
             }
-        }
-        break;
         }
     }
     break;
@@ -652,6 +720,8 @@ INT_PTR CALLBACK ConfigDlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lP
 {
     static HWND hSlider;
     static HWND hStatic;
+    static int nCapturingKey = 0;
+    static HWND hCapturingBtn = NULL;
 
     switch (message)
     {
@@ -672,6 +742,19 @@ INT_PTR CALLBACK ConfigDlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lP
         WCHAR szText[32];
         swprintf_s(szText, L"%d", currentPos);
         SetWindowText(hStatic, szText);
+
+        g_nTempKeyLeft = g_nKeyLeft;
+        g_nTempKeyRight = g_nKeyRight;
+        g_nTempKeyDown = g_nKeyDown;
+        g_nTempKeyRotate = g_nKeyRotate;
+
+        UpdateKeyDisplay(hDlg, IDC_KEY_LEFT_DISPLAY, g_nTempKeyLeft);
+        UpdateKeyDisplay(hDlg, IDC_KEY_RIGHT_DISPLAY, g_nTempKeyRight);
+        UpdateKeyDisplay(hDlg, IDC_KEY_DOWN_DISPLAY, g_nTempKeyDown);
+        UpdateKeyDisplay(hDlg, IDC_KEY_ROTATE_DISPLAY, g_nTempKeyRotate);
+
+        nCapturingKey = 0;
+        hCapturingBtn = NULL;
 
         return (INT_PTR)TRUE;
     }
@@ -697,13 +780,143 @@ INT_PTR CALLBACK ConfigDlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lP
     }
     break;
 
-    case WM_COMMAND:
-        if (LOWORD(wParam) == IDOK)
+    case WM_GETDLGCODE:
+    {
+        if (nCapturingKey != 0)
         {
-            EndDialog(hDlg, LOWORD(wParam));
+            return DLGC_WANTALLKEYS;
+        }
+    }
+    break;
+
+    case WM_KEYDOWN:
+    {
+        if (nCapturingKey != 0)
+        {
+            int vkCode = (int)wParam;
+
+            if (vkCode == VK_ESCAPE)
+            {
+                nCapturingKey = 0;
+                if (hCapturingBtn)
+                {
+                    SetWindowText(hCapturingBtn, L"更改");
+                }
+                hCapturingBtn = NULL;
+                return (INT_PTR)TRUE;
+            }
+
+            BOOL bConflict = FALSE;
+            if (nCapturingKey != 1 && vkCode == g_nTempKeyLeft) bConflict = TRUE;
+            if (nCapturingKey != 2 && vkCode == g_nTempKeyRight) bConflict = TRUE;
+            if (nCapturingKey != 3 && vkCode == g_nTempKeyDown) bConflict = TRUE;
+            if (nCapturingKey != 4 && vkCode == g_nTempKeyRotate) bConflict = TRUE;
+
+            if (bConflict)
+            {
+                MessageBox(hDlg, L"该按键已被其他操作使用，请选择其他按键。", L"提示", MB_OK | MB_ICONWARNING);
+                return (INT_PTR)TRUE;
+            }
+
+            switch (nCapturingKey)
+            {
+            case 1: g_nTempKeyLeft = vkCode; UpdateKeyDisplay(hDlg, IDC_KEY_LEFT_DISPLAY, vkCode); break;
+            case 2: g_nTempKeyRight = vkCode; UpdateKeyDisplay(hDlg, IDC_KEY_RIGHT_DISPLAY, vkCode); break;
+            case 3: g_nTempKeyDown = vkCode; UpdateKeyDisplay(hDlg, IDC_KEY_DOWN_DISPLAY, vkCode); break;
+            case 4: g_nTempKeyRotate = vkCode; UpdateKeyDisplay(hDlg, IDC_KEY_ROTATE_DISPLAY, vkCode); break;
+            }
+
+            if (hCapturingBtn)
+            {
+                SetWindowText(hCapturingBtn, L"更改");
+            }
+            nCapturingKey = 0;
+            hCapturingBtn = NULL;
+
             return (INT_PTR)TRUE;
         }
-        break;
+    }
+    break;
+
+    case WM_COMMAND:
+    {
+        int wmId = LOWORD(wParam);
+        int wmEvent = HIWORD(wParam);
+
+        if (wmEvent == BN_CLICKED)
+        {
+            switch (wmId)
+            {
+            case IDC_KEY_LEFT_BTN:
+                if (nCapturingKey != 0)
+                {
+                    if (hCapturingBtn) SetWindowText(hCapturingBtn, L"更改");
+                }
+                nCapturingKey = 1;
+                hCapturingBtn = (HWND)lParam;
+                SetWindowText(hCapturingBtn, L"按任意键...");
+                SetFocus(hCapturingBtn);
+                break;
+
+            case IDC_KEY_RIGHT_BTN:
+                if (nCapturingKey != 0)
+                {
+                    if (hCapturingBtn) SetWindowText(hCapturingBtn, L"更改");
+                }
+                nCapturingKey = 2;
+                hCapturingBtn = (HWND)lParam;
+                SetWindowText(hCapturingBtn, L"按任意键...");
+                SetFocus(hCapturingBtn);
+                break;
+
+            case IDC_KEY_DOWN_BTN:
+                if (nCapturingKey != 0)
+                {
+                    if (hCapturingBtn) SetWindowText(hCapturingBtn, L"更改");
+                }
+                nCapturingKey = 3;
+                hCapturingBtn = (HWND)lParam;
+                SetWindowText(hCapturingBtn, L"按任意键...");
+                SetFocus(hCapturingBtn);
+                break;
+
+            case IDC_KEY_ROTATE_BTN:
+                if (nCapturingKey != 0)
+                {
+                    if (hCapturingBtn) SetWindowText(hCapturingBtn, L"更改");
+                }
+                nCapturingKey = 4;
+                hCapturingBtn = (HWND)lParam;
+                SetWindowText(hCapturingBtn, L"按任意键...");
+                SetFocus(hCapturingBtn);
+                break;
+
+            case IDC_KEY_RESET_BTN:
+                g_nTempKeyLeft = g_nDefaultKeyLeft;
+                g_nTempKeyRight = g_nDefaultKeyRight;
+                g_nTempKeyDown = g_nDefaultKeyDown;
+                g_nTempKeyRotate = g_nDefaultKeyRotate;
+                UpdateKeyDisplay(hDlg, IDC_KEY_LEFT_DISPLAY, g_nTempKeyLeft);
+                UpdateKeyDisplay(hDlg, IDC_KEY_RIGHT_DISPLAY, g_nTempKeyRight);
+                UpdateKeyDisplay(hDlg, IDC_KEY_DOWN_DISPLAY, g_nTempKeyDown);
+                UpdateKeyDisplay(hDlg, IDC_KEY_ROTATE_DISPLAY, g_nTempKeyRotate);
+                break;
+
+            case IDOK:
+                g_nKeyLeft = g_nTempKeyLeft;
+                g_nKeyRight = g_nTempKeyRight;
+                g_nKeyDown = g_nTempKeyDown;
+                g_nKeyRotate = g_nTempKeyRotate;
+                EndDialog(hDlg, IDOK);
+                return (INT_PTR)TRUE;
+
+            case IDCANCEL:
+                EndDialog(hDlg, IDCANCEL);
+                return (INT_PTR)TRUE;
+            }
+        }
+    }
+    break;
     }
     return (INT_PTR)FALSE;
 }

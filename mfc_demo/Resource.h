@@ -18,6 +18,21 @@
 #define IDD_CONFIG_DIALOG       104
 #define IDC_SPEED_SLIDER        1000
 #define IDC_SPEED_STATIC        1001
+
+#define IDC_KEY_LEFT_STATIC     1010
+#define IDC_KEY_LEFT_BTN        1011
+#define IDC_KEY_LEFT_DISPLAY    1012
+#define IDC_KEY_RIGHT_STATIC    1013
+#define IDC_KEY_RIGHT_BTN       1014
+#define IDC_KEY_RIGHT_DISPLAY   1015
+#define IDC_KEY_DOWN_STATIC     1016
+#define IDC_KEY_DOWN_BTN        1017
+#define IDC_KEY_DOWN_DISPLAY    1018
+#define IDC_KEY_ROTATE_STATIC   1019
+#define IDC_KEY_ROTATE_BTN      1020
+#define IDC_KEY_ROTATE_DISPLAY  1021
+#define IDC_KEY_RESET_BTN       1022
+
 #ifndef IDC_STATIC
 #define IDC_STATIC				-1
 #endif
@@ -29,7 +44,7 @@
 #define _APS_NO_MFC					130
 #define _APS_NEXT_RESOURCE_VALUE	129
 #define _APS_NEXT_COMMAND_VALUE		32773
-#define _APS_NEXT_CONTROL_VALUE		1002
+#define _APS_NEXT_CONTROL_VALUE		1023
 #define _APS_NEXT_SYMED_VALUE		110
 #endif
 #endif
