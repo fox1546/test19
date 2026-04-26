@@ -28,7 +28,7 @@ int g_nBoard[BOARD_HEIGHT][BOARD_WIDTH] = { 0 };
 int g_nCurrentPieceX = 0;
 int g_nCurrentPieceY = 0;
 int g_nCurrentPieceType = 0;
-int g_nCurrentRotation = 0;
+int g_nCurrentPieceRotation = 0;
 
 const COLORREF g_Colors[8] = {
     RGB(0, 0, 0),
@@ -238,7 +238,7 @@ void EndGame()
 void GenerateNewPiece()
 {
     g_nCurrentPieceType = rand() % 7;
-    g_nCurrentRotation = 0;
+    g_nCurrentPieceRotation = 0;
     g_nCurrentPieceX = BOARD_WIDTH / 2 - 2;
     g_nCurrentPieceY = 0;
 
